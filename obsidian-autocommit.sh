@@ -9,7 +9,9 @@
 #   ./obsidian-autocommit.sh /ruta/vault
 #
 # No hace commit los fines de semana (sábado y domingo).
-# Pensado para ejecutarse desde cron (ver README al final del archivo).
+# Programado por el timer de usuario obsidian-autocommit.timer
+# (OnCalendar Mon..Fri 23:55, Persistent=true), que recupera la
+# ejecución perdida si el equipo estaba apagado a esa hora.
 
 set -o nounset
 set -o pipefail
