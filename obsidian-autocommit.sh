@@ -9,6 +9,7 @@
 #   ./obsidian-autocommit.sh /ruta/vault
 #
 # No hace commit los fines de semana (sábado y domingo).
+# Crea un commit vacío si no hubo cambios, para mantener el registro diario.
 # Programado por el timer de usuario obsidian-autocommit.timer
 # (OnCalendar Mon..Fri 23:55, Persistent=true), que recupera la
 # ejecución perdida si el equipo estaba apagado a esa hora.
@@ -75,15 +76,20 @@ git checkout "$BRANCH" >/dev/null 2>&1 || log "ADVERTENCIA: no pude cambiar a '$
 
 git add -A
 
+EMPTY=""
 if git diff --cached --quiet; then
-  log "Sin cambios para commitear. Nada que hacer."
-  log "=== Fin ==="
-  exit 0
+  # Sin cambios: commit vacío para no romper el registro diario
+  if [ "$(git log -1 --format=%s)" = "$MSG" ]; then
+    log "Ya hay un commit de hoy ($MSG) y no hay cambios nuevos. Nada que hacer."
+    log "=== Fin ==="
+    exit 0
+  fi
+  EMPTY=" (vacío)"
 fi
 
 # Commit con el formato del histórico
-if git commit -m "$MSG" >/dev/null 2>&1; then
-  log "Commit creado: $MSG"
+if git commit --allow-empty -m "$MSG" >/dev/null 2>&1; then
+  log "Commit creado: $MSG$EMPTY"
 else
   log "ERROR: falló el commit."
   exit 1
